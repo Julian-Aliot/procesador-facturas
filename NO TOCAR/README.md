@@ -1,6 +1,6 @@
 # Procesador de facturas · 1.0
 
-Cada petición procesa exclusivamente sus documentos y genera un Excel de 19 columnas y copias ordenadas. Los envíos del mismo cliente permanecen separados. No se recupera historial ni se acumulan tandas. El usuario decide si combina los resultados después.
+Cada petición procesa exclusivamente sus documentos y genera un Excel de 20 columnas y copias ordenadas. Los envíos del mismo cliente permanecen separados. No se recupera historial ni se acumulan tandas. El usuario decide si combina los resultados después.
 
 Repositorio: https://github.com/Julian-Aliot/procesador-facturas · rama main.
 
@@ -37,7 +37,7 @@ Sólo los documentos seleccionados se copian a una raíz aislada en NO TOCAR/tra
 
 ## Excel y controles
 
-19 columnas. UE por país UE-27; CONCEPTO TOTAL junto a CONCEPTO, con una viñeta y coste explícito por línea; Partida al final: COLABORADORAS u OTROS GASTOS según las reglas aprobadas. Ambigüedades y costes ausentes requieren revisión. No se inventan datos ni IVA cero.
+20 columnas. UE por país UE-27; CONCEPTO TOTAL junto a CONCEPTO, con una viñeta y coste explícito por línea; Partida al final: COLABORADORAS u OTROS GASTOS según las reglas aprobadas. Ambigüedades y costes ausentes requieren revisión. No se inventan datos ni IVA cero.
 
 Una fila y copia por documento compatible. Duplicados por número íntegro y total iguales únicamente dentro del envío. Todas las filas permanecen blancas y las duplicadas conservan un aviso en las notas. Se verifican originales, copias, filas, tipos de celda y enlaces relativos.
 

@@ -11,7 +11,7 @@ Desde 1.0 el flujo predeterminado está en envios.md. Este documento describe ut
 - Una ejecución repetida sobre las mismas rutas y contenidos no añade copias ni filas.
 - Conservar todas las tandas en entrada. No mover, borrar o renombrar originales.
 - Incluir archivos ilegibles, corruptos o con campos desconocidos: copiar los bytes disponibles, dejar vacías las celdas desconocidas y comunicar la incidencia aparte.
-- Un solo Excel de 19 columnas por cliente, acumulado entre tandas y ejercicios. No separar por año salvo que el usuario cambie esa regla.
+- Un solo Excel de 20 columnas por cliente, acumulado entre tandas y ejercicios. No separar por año salvo que el usuario cambie esa regla.
 - Cada PDF se trata como un documento/una fila. Si contiene varias facturas, señalarlo para revisión; no dividir silenciosamente ni inventar una factura resumen.
 
 Salida: `resultados/<cliente>/Facturas_<cliente>.xlsx` y `resultados/<cliente>/facturas/`. Las subcarpetas de entrada se aplanan en la salida. Los nombres son `NUMERO_PROVEEDOR.ext`; datos ausentes generan un nombre provisional explícito. Se conserva la extensión original de PDF o imagen, sin conversiones. Se añaden sufijos cuando hace falta evitar conflictos.
@@ -31,7 +31,7 @@ No sumar monedas distintas. Las columnas son exactamente las de `plantilla.md`; 
 
 Una factura es DUPLICADA únicamente si coincide el número de factura completo (sin espacios exteriores) y el total final a pagar, numéricamente exacto, con una anterior del mismo cliente. No usar hash, NIF, proveedor o fecha como clave alternativa. Si falta número o total, no asignar duplicado. Todos los registros permanecen blancos y los duplicados conservan un aviso en las notas. Todas las rutas conservan copia y fila. Los hashes se usan para integridad y reutilizar lecturas, no para clasificar duplicados.
 
-Todas las demás filas permanecen blancas. Otras incidencias se explican en la nota y en el informe interno. También los registros completamente desconocidos tienen una fila de tabla y una nota con su archivo, aunque las 19 celdas queden vacías. Los recuentos se hacen sobre filas de la tabla, no mediante CONTARA de una columna que puede tener valores ausentes.
+Todas las demás filas permanecen blancas. Otras incidencias se explican en la nota y en el informe interno. También los registros completamente desconocidos tienen una fila de tabla y una nota con su archivo, aunque las 20 celdas queden vacías. Los recuentos se hacen sobre filas de la tabla, no mediante CONTARA de una columna que puede tener valores ausentes.
 
 ## Integridad y fallos
 
@@ -49,4 +49,4 @@ Para aplicar cambios de formato sin añadir archivos, usa `python "<skill>/scrip
 
 La columna ARCHIVO FACTURA permite abrir la copia renombrada con un clic. Usa un enlace relativo desde el Excel a facturas/<nombre>; al compartir, conserva el Excel y la subcarpeta facturas juntos. La duplicidad se decide exclusivamente por número íntegro y total final a pagar coincidentes dentro del cliente; no por hash ni por NIF.
 
-Migración 1.1: actualizar acepta libros anteriores de 15/16/18 columnas, verifica sus identidades y genera el libro de 19 con copia de seguridad. Completa los campos nuevos mediante --datos tras releer los originales. Sin datos conservados, los campos nuevos quedan pendientes; no inventa costes ni partidas. No es necesario borrar el historial.
+Migración 1.2: actualizar acepta libros anteriores de 15/16/18/19 columnas, verifica sus identidades y genera el libro de 20 con copia de seguridad. Completa los campos nuevos mediante --datos tras releer los originales. Sin datos conservados, los campos nuevos quedan pendientes; no inventa costes ni partidas. No es necesario borrar el historial.

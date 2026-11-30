@@ -1,4 +1,4 @@
-// Excel de análisis: una sola hoja, exactamente 19 columnas, sin modificar originales.
+// Excel de análisis: una sola hoja, exactamente 20 columnas, sin modificar originales.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -19,13 +19,13 @@ async function main() {
   catch { throw new Error('No se encuentra artifact-tool del entorno de Codex. Consulta las dependencias del entorno; no se ha generado Excel.'); }
   const { FileBlob, SpreadsheetFile } = api;
   const payload = JSON.parse(await fs.readFile(inputPath, 'utf8'));
-  if (payload.columnas?.length !== 19 || !Array.isArray(payload.filas) || payload.filas.some(r => !Array.isArray(r) || r.length !== 19)) {
-    throw new Error('La salida debe tener exactamente 19 columnas por fila.');
+  if (payload.columnas?.length !== 20 || !Array.isArray(payload.filas) || payload.filas.some(r => !Array.isArray(r) || r.length !== 20)) {
+    throw new Error('La salida debe tener exactamente 20 columnas por fila.');
   }
   const template = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/plantilla-facturas.xlsx');
   const wb = await SpreadsheetFile.importXlsx(await FileBlob.load(template));
   const sheet = wb.worksheets.getItem('Facturas');
-  if (JSON.stringify(sheet.getRange('A5:S5').values[0]) !== JSON.stringify(payload.columnas)) {
+  if (JSON.stringify(sheet.getRange('A5:T5').values[0]) !== JSON.stringify(payload.columnas)) {
     throw new Error('La plantilla y los encabezados de salida no coinciden.');
   }
   const values = payload.filas.map(row => row.map((value, col) => {
@@ -46,14 +46,15 @@ async function main() {
   // Sustituye la tabla vacía de la plantilla por el rango con las filas del lote.
   for (const table of [...sheet.tables.items]) table.delete();
   const last = Math.max(6, values.length + 5);
-  if (values.length) sheet.getRange(`A6:S${last}`).values = values;
-  const table = sheet.tables.add(`A5:S${last}`, true, 'RegistroFacturas');
+  if (values.length) sheet.getRange(`A6:T${last}`).values = values;
+  const table = sheet.tables.add(`A5:T${last}`, true, 'RegistroFacturas');
   table.showFilterButton = true;
   // El blanco directo anula tanto los colores anteriores como las franjas de la tabla.
-  sheet.getRange(`A6:S${last}`).format.fill = '#FFFFFF';
-  sheet.getRange(`A6:S${last}`).format.wrapText = true;
-  sheet.getRange(`A6:S${last}`).format.verticalAlignment = 'top';
-  sheet.getRange(`A6:S${last}`).format.rowHeight = 30;
+  sheet.getRange(`A6:T${last}`).format.fill = '#FFFFFF';
+  sheet.getRange(`A6:T${last}`).format.wrapText = true;
+  sheet.getRange(`A6:T${last}`).format.verticalAlignment = 'top';
+  sheet.getRange(`A6:T${last}`).format.rowHeight = 30;
+  sheet.getRange(`T6:T${last}`).setNumberFormat('@');
   for (const col of ['C','F']) sheet.getRange(`${col}6:${col}${last}`).setNumberFormat('@');
   for (const col of ['G','I']) sheet.getRange(`${col}6:${col}${last}`).setNumberFormat('dd/mm/yyyy');
   for (let i=0; i<values.length; i++) {
@@ -78,12 +79,12 @@ async function main() {
   await (await SpreadsheetFile.exportXlsx(wb)).save(outputPath);
   if (previewDir) {
     await fs.mkdir(previewDir, {recursive:true});
-    for (const [range, name] of [[`A1:H${Math.min(last+1,14)}`,'identificacion'],[`I4:S${Math.min(last+1,14)}`,'conceptos']]) {
+    for (const [range, name] of [[`A1:H${Math.min(last+1,14)}`,'identificacion'],[`I4:T${Math.min(last+1,14)}`,'conceptos']]) {
       const img = await wb.render({sheetName:'Facturas',range,scale:1.25,format:'png'});
       await fs.writeFile(path.join(previewDir, name+'.png'), new Uint8Array(await img.arrayBuffer()));
     }
   }
-  console.log(JSON.stringify({excel:outputPath,filas:values.length,columnas:19}));
+  console.log(JSON.stringify({excel:outputPath,filas:values.length,columnas:20}));
 }
 
 try { await main(); process.exit(0); }

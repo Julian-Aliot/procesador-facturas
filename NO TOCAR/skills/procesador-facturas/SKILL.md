@@ -1,9 +1,9 @@
 ---
 name: procesador-facturas
-description: Procesa los documentos seleccionados de cada envío independiente y entrega un ZIP con Excel de 19 columnas y copias ordenadas en Drive. No acumula historial por cliente.
+description: Procesa los documentos seleccionados de cada envío independiente y entrega un ZIP con Excel de 20 columnas y copias ordenadas en Drive. No acumula historial por cliente.
 ---
 
-# Procesador de facturas · 1.1
+# Procesador de facturas · 1.2
 
 ## Flujo predeterminado
 
@@ -19,7 +19,9 @@ Codex interpreta; los scripts realizan operaciones deterministas. No llames a AP
 
 Lee [extraccion.md](references/extraccion.md) y [plantilla.md](references/plantilla.md). Completa sólo datos visibles, usando null para lo ausente, con evidencias por página. Revisa todas las páginas. Cada archivo compatible conserva una fila y una copia, aunque sea duplicado o dudoso. Varios documentos en un archivo requieren revisión, no división silenciosa.
 
-El Excel tiene exactamente 19 columnas en una hoja Facturas. UE = SI/NO por país del proveedor y UE-27, no por prefijo VAT ni territorio IVA. CONCEPTO conserva el detalle original; CONCEPTO TOTAL contiene viñetas por línea con descripción y coste explícito, sin inventar ni repartir el total. Partida es COLABORADORAS u OTROS GASTOS según las reglas aprobadas de extraccion.md; mixtas o ambiguas quedan pendientes. Fecha contable queda vacía sin regla autorizada. IVA muestra sólo porcentajes explícitos. No sumar monedas distintas.
+El Excel tiene exactamente 20 columnas en una hoja Facturas. UE = SI/NO por país del proveedor y UE-27, no por prefijo VAT ni territorio IVA. CONCEPTO conserva el detalle original; CONCEPTO TOTAL contiene viñetas por línea con descripción y coste explícito, sin inventar ni repartir el total. Partida es COLABORADORAS u OTROS GASTOS según las reglas aprobadas de extraccion.md; mixtas o ambiguas quedan pendientes. Fecha contable queda vacía sin regla autorizada. IVA muestra sólo porcentajes explícitos. No sumar monedas distintas.
+
+En DURACIÓN DE LA LICENCIA copiar literalmente una duración o periodo de vigencia expresamente indicado en el concepto, según extraccion.md. Conservar el texto completo en CONCEPTO y dejar la nueva celda vacía si falta o es ambiguo.
 
 Duplicado = número íntegro y total final iguales dentro del envío. No usar hash o NIF como clave alternativa. Todas las filas permanecen blancas. Los duplicados se señalan en notas. Comunica incidencias aparte, sin columnas ni hojas adicionales.
 

@@ -1,10 +1,12 @@
 """Envíos independientes: mismo cliente no implica acumulación."""
+import io
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from zipfile import ZipFile
+from openpyxl import load_workbook
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'NO TOCAR/skills/procesador-facturas/scripts'))
@@ -27,11 +29,23 @@ class EnviosIndependientes(unittest.TestCase):
                 self.assertEqual(len(obj['facturas']),2)
                 for f in obj['facturas']:
                     f.update(tipo_documento='factura',proveedor='Proveedor',nif_proveedor='B12345678',numero_factura='A-001',fecha='2026-10-15',receptor='Cliente',pais_proveedor='España',tipo_gasto='otro',concepto='Servicio',lineas_concepto=[{'descripcion':'Servicio','coste':100}],base_imponible=100,importe_iva=21,total=121,moneda='EUR',impuestos=[{'base':100,'tipo':21,'cuota':21}],ajustes=[],evidencias={k:{'pagina':1,'texto':'Sintético'} for k in envios.clientes.base.EVIDENCIAS})
+                obj['facturas'][0].update(concepto='Licencia: 12 meses', duracion_licencia='12 meses')
                 path.write_text(json.dumps(obj))
                 out=envios.completar(root,prepared['envio']);outputs.append(out)
                 self.assertEqual((out['entrada'],out['salida'],out['filas_excel'],out['duplicadas']),(2,2,2,1))
                 self.assertTrue(Path(out['excel']).is_file())
-                with ZipFile(out['zip']) as z:self.assertEqual(len(z.namelist()),3)
+                with ZipFile(out['zip']) as z:
+                    self.assertEqual(len(z.namelist()),3)
+                    excel_name = next(name for name in z.namelist() if name.endswith('.xlsx'))
+                    wb = load_workbook(io.BytesIO(z.read(excel_name)))
+                    sheet = wb['Facturas']
+                    self.assertEqual(sheet.max_column,20)
+                    self.assertEqual(sheet['T5'].value,'DURACIÓN DE LA LICENCIA')
+                    self.assertEqual(sheet['T6'].value,'12 meses')
+                    self.assertEqual(sheet['J6'].value,'Licencia: 12 meses')
+                    self.assertIsNone(sheet['T7'].value)
+                    self.assertEqual(sheet.tables['RegistroFacturas'].ref,'A5:T7')
+                    wb.close()
                 repeated=envios.completar(root,prepared['envio'])
                 self.assertEqual(repeated['filas_excel'],2)
             self.assertNotEqual(outputs[0]['envio_id'],outputs[1]['envio_id'])

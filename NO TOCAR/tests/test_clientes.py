@@ -233,7 +233,7 @@ class Clientes(unittest.TestCase):
         first = self.completar(self.preparar())
         excel = Path(first['excel'])
         wb = load_workbook(excel); sh = wb['Facturas']
-        sh.delete_cols(19); sh.delete_cols(15,2); sh.insert_cols(4); sh.cell(5,4,"EXT O NAC"); sh.delete_cols(12)
+        sh.delete_cols(20); sh.delete_cols(19); sh.delete_cols(15,2); sh.insert_cols(4); sh.cell(5,4,"EXT O NAC"); sh.delete_cols(12)
         table = sh.tables['RegistroFacturas']
         table.ref = 'A5:P6'
         from openpyxl.worksheet.table import TableColumn
@@ -248,9 +248,43 @@ class Clientes(unittest.TestCase):
         self.assertEqual(c.filas_excel(excel),1)
         updated = c.actualizar(self.root,CFG,'Cliente A')
         wb = load_workbook(updated['excel'])
-        self.assertEqual(wb['Facturas'].max_column,19)
+        self.assertEqual(wb['Facturas'].max_column,20)
         self.assertIsNotNone(wb['Facturas']['R6'].hyperlink)
         wb.close()
+
+    def test_admite_y_actualiza_excel_de_19_columnas(self):
+        original = self.archivo('a.pdf')
+        first = self.completar(self.preparar())
+        excel = Path(first['excel'])
+        wb = load_workbook(excel)
+        sh = wb['Facturas']
+        sh.delete_cols(20)
+        table = sh.tables['RegistroFacturas']
+        table.ref = 'A5:S6'
+        table.tableColumns = table.tableColumns[:19]
+        table.autoFilter.ref = table.ref
+        wb.save(excel)
+        wb.close()
+        legacy_hash = c.base.sha256(excel)
+        ledger_path = next((self.root/'NO TOCAR/control').glob('*/registro.json'))
+        ledger = json.loads(ledger_path.read_text())
+        ledger['excel_sha256'] = legacy_hash
+        ledger_path.write_text(json.dumps(ledger))
+        self.assertEqual(c.filas_excel(excel), 1)
+        self.assertEqual(self.preparar()['nuevos'], 0)
+        updated = c.actualizar(self.root, CFG, 'Cliente A')
+        wb = load_workbook(updated['excel'])
+        sh = wb['Facturas']
+        self.assertEqual([cell.value for cell in sh[5]], c.base.COLUMNAS_SALIDA)
+        self.assertIsNone(sh['T6'].value)
+        self.assertEqual(sh['J6'].value, 'Servicio')
+        self.assertEqual(sh['M6'].value, 121)
+        self.assertEqual(sh['S6'].value, None)
+        self.assertTrue(sh['R6'].hyperlink.target.startswith('facturas/'))
+        wb.close()
+        self.assertEqual(c.base.sha256(original), c.base.sha256(next(Path(first['carpeta_facturas']).glob('*.pdf'))))
+        backups = list(ledger_path.parent.glob('copias_excel/*.xlsx'))
+        self.assertTrue(any(c.base.sha256(backup) == legacy_hash for backup in backups))
 
     def test_bloqueo_y_otros_archivos(self):
         self.archivo('a.pdf')

@@ -65,12 +65,12 @@ class Validaciones(unittest.TestCase):
         self.assertEqual(m.seguro("CON"), "_CON")
         self.assertTrue(m.celda_csv("=HYPERLINK(1)").startswith("'"))
 
-    def test_salida_exactamente_19_columnas(self):
+    def test_salida_exactamente_20_columnas(self):
         f = factura()
         f.update(receptor="Cliente", resumen_concepto="Desarrollo de software", concepto="Software development", fecha_contable=None)
         row = m.fila_salida(f, CFG)
-        self.assertEqual(len(m.COLUMNAS_SALIDA), 19)
-        self.assertEqual(len(row), 19)
+        self.assertEqual(len(m.COLUMNAS_SALIDA), 20)
+        self.assertEqual(len(row), 20)
         self.assertEqual(row[0], "Cliente")
         self.assertEqual(row[7], 2026)
         self.assertIsNone(row[8])
@@ -79,6 +79,32 @@ class Validaciones(unittest.TestCase):
         self.assertEqual(row[13], 150)
         self.assertEqual(row[16], "21 % / 10 %")
         self.assertNotIn("Estado", m.COLUMNAS_SALIDA)
+
+    def test_duracion_literal_y_concepto_original(self):
+        for duration in ['12 meses', 'Annual subscription', '01/01/2026 - 31/12/2026']:
+            with self.subTest(duration=duration):
+                concept = 'Licencia de software. Vigencia: ' + duration
+                f = dict(factura(), concepto=concept, duracion_licencia=duration)
+                row = dict(zip(m.COLUMNAS_SALIDA, m.fila_salida(f, CFG)))
+                self.assertEqual(row['DURACIÓN DE LA LICENCIA'], duration)
+                self.assertEqual(row['CONCEPTO'], concept)
+        f.update(subconceptos=['Licencia A (12 meses)', 'Licencia B (12 meses)'], duracion_licencia='12 meses')
+        self.assertEqual(m.duracion_licencia_visible(f), '12 meses')
+
+    def test_duracion_ausente_ambigua_y_no_literal(self):
+        for concept in ['Licencia sin vigencia indicada', 'Licencia: periodo a confirmar',
+                        'Emisión 01/01/2026; vencimiento de pago 31/01/2026',
+                        'Licencia A: 3 meses; licencia B: 12 meses']:
+            # El agente marca null cuando falta una vigencia inequívoca.
+            f = dict(factura(), concepto=concept, duracion_licencia=None)
+            self.assertIsNone(m.fila_salida(f, CFG)[-1])
+        f.pop('duracion_licencia')  # Extracciones de versiones anteriores.
+        self.assertIsNone(m.fila_salida(f, CFG)[-1])
+        f.update(concepto='Annual subscription', duracion_licencia='12 meses')
+        self.assertIsNone(m.fila_salida(f, CFG)[-1])
+        self.assertTrue(any('Duración de licencia' in reason for reason in self.validar(f)))
+        self.assertIsNone(m.duracion_licencia_visible(dict(f, duracion_licencia=12)))
+        self.assertIn('duracion_licencia', m.vacia({'archivo_original':'a.pdf','sha256':'hash'}))
 
     def test_porcentajes_y_conceptos_completos(self):
         f = factura()
@@ -120,7 +146,7 @@ class Validaciones(unittest.TestCase):
                 exported = list(csv.reader(stream, delimiter=";"))
             self.assertEqual(exported[0], m.COLUMNAS_SALIDA)
             self.assertEqual(len(exported), 3)
-            self.assertTrue(all(len(row) == 19 for row in exported))
+            self.assertTrue(all(len(row) == 20 for row in exported))
             self.assertEqual(report["recuentos"]["duplicado"], 1)
             self.assertEqual(m.sha256(root / "entrada/a.pdf"), original)
             (root / "entrada/a.pdf").write_bytes(b"contenido cambiado")
@@ -152,7 +178,9 @@ class Validaciones(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT / "NO TOCAR/pruebas-temporales") as folder:
             run = Path(folder).resolve()
             f1 = factura()
-            f1.update(numero_factura="001", fecha="2026-10-15", resumen_concepto="Resumen en español")
+            f1.update(numero_factura="001", fecha="2026-10-15", resumen_concepto="Resumen en español",
+                      concepto="Licencia anual, vigencia 15/10/2026–14/10/2027",
+                      duracion_licencia="15/10/2026–14/10/2027")
             f2 = factura()
             f2.update(numero_factura="=1+1", fecha="2026-09-01", moneda="USD")
             results = [{"datos":f1}, {"datos":f2}]
@@ -160,9 +188,9 @@ class Validaciones(unittest.TestCase):
             w = load_workbook(p)
             self.assertEqual(w.sheetnames, ["Facturas"])
             s = w["Facturas"]
-            self.assertEqual(s.max_column, 19)
+            self.assertEqual(s.max_column, 20)
             self.assertEqual(s.max_row, 7)
-            self.assertIn("$S$7", str(s.print_area))
+            self.assertIn("$T$7", str(s.print_area))
             self.assertEqual([c.value for c in s[5]], m.COLUMNAS_SALIDA)
             self.assertIsInstance(s["G6"].value, datetime)
             self.assertEqual(s["G6"].value.month, 9)
@@ -172,6 +200,10 @@ class Validaciones(unittest.TestCase):
             self.assertIn('USD', s["M6"].number_format)
             self.assertIn('EUR', s["N7"].number_format)
             self.assertIsNone(s["I6"].value)
+            self.assertIsNone(s["T6"].value)
+            self.assertEqual(s["T7"].value, "15/10/2026–14/10/2027")
+            self.assertEqual(s["J7"].value, f1['concepto'])
+            self.assertEqual(s["T7"].number_format, '@')
             w.close()
             with self.assertRaises(FileExistsError):
                 m.generar_excel(run, "prueba", results, CFG)

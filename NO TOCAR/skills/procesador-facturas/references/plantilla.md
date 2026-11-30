@@ -1,4 +1,4 @@
-# Resultado de 19 columnas · versión 1.1
+# Resultado de 20 columnas · versión 1.2
 
 El entregable contiene exclusivamente las siguientes columnas, en este orden. Una única hoja Facturas, encabezados en fila 5 y una fila vacía con formato en fila 6. Sin hojas auxiliares, columnas ocultas, datos reales o macros.
 
@@ -23,6 +23,7 @@ El entregable contiene exclusivamente las siguientes columnas, en este orden. Un
 | Q | IVA FACTURA | Porcentajes explícitos, sin cuotas. |
 | R | ARCHIVO FACTURA | Enlace relativo a facturas/, texto Abrir factura. |
 | S | Partida | COLABORADORAS para servicios y OTROS GASTOS para compras según extraccion.md. |
+| T | DURACIÓN DE LA LICENCIA | Duración o periodo de vigencia literal del concepto. Vacía si falta o es ambiguo. Conservar el texto original completo en CONCEPTO. |
 
 ## IVA sin porcentaje numérico
 
@@ -32,10 +33,10 @@ No convertir datos ausentes en cero. Si no consta un porcentaje numérico, dejar
 
 Una fila por factura/documento de la prueba, incluso si tiene campos desconocidos: se dejan vacíos. Estados, motivos, hashes, nombres de archivo, evidencias, retenciones y otros auxiliares quedan en JSON interno y se comunican fuera de la tabla. No agregarlos al Excel o CSV ni ocultar una fila por falta de un auxiliar.
 
-El modo clientes actualiza un único Excel acumulado de 19 columnas por cliente. Los duplicados mantienen su fila y número literal: se señalan con nota en Nº FACTURA, sin columna adicional. Todas las demás filas son blancas, incluida la primera copia y las posibles duplicadas. Las incidencias se explican aparte y en las notas existentes. Cada fila tiene una nota que la vincula a su archivo de entrada y copia de salida, incluso si las celdas están vacías. Los recuentos usan el rango de la tabla, no CONTARA. Los detalles completos se conservan aparte en JSON técnico. El modo análisis crea un libro nuevo sin archivo acumulado. No se modifican los originales ni los informes históricos.
+El modo clientes actualiza un único Excel acumulado de 20 columnas por cliente. Los duplicados mantienen su fila y número literal: se señalan con nota en Nº FACTURA, sin columna adicional. Todas las demás filas son blancas, incluida la primera copia y las posibles duplicadas. Las incidencias se explican aparte y en las notas existentes. Cada fila tiene una nota que la vincula a su archivo de entrada y copia de salida, incluso si las celdas están vacías. Los recuentos usan el rango de la tabla, no CONTARA. Los detalles completos se conservan aparte en JSON técnico. El modo análisis crea un libro nuevo sin archivo acumulado. No se modifican los originales ni los informes históricos.
 
 La columna ARCHIVO FACTURA permite abrir la copia renombrada con un clic. Usa un enlace relativo desde el Excel a facturas/<nombre>; al compartir, conserva el Excel y la subcarpeta facturas juntos. La duplicidad se decide exclusivamente por número íntegro y total final a pagar coincidentes dentro del cliente; no por hash ni por NIF.
 
 ## Formato compacto
 
-Mantener todas las filas de datos blancas, incluidas las duplicadas. Conservar las incidencias y trazabilidad en notas. Usar anchos de 24 caracteres, 42 en conceptos y 9 en UE/AÑO, con filas de datos de 30 puntos y ajuste de texto. El contenido íntegro permanece en la celda y puede consultarse en la barra de fórmulas o ampliando la fila.
+Mantener todas las filas de datos blancas, incluidas las duplicadas. Conservar las incidencias y trazabilidad en notas. Usar anchos de 24 caracteres, 42 en conceptos y 9 en UE/AÑO, 28 en DURACIÓN DE LA LICENCIA, con filas de datos de 30 puntos y ajuste de texto. El contenido íntegro permanece en la celda y puede consultarse en la barra de fórmulas o ampliando la fila.

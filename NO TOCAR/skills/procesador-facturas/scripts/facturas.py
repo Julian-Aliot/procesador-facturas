@@ -12,13 +12,14 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 EXTENSIONES = {".pdf", ".jpg", ".jpeg", ".png"}
 EVIDENCIAS = ("proveedor", "nif_proveedor", "numero_factura", "fecha", "total", "moneda")
 COLUMNAS_SALIDA = [
     "NOMBRE RECEPTOR", "NOMBRE PROVEEDOR", "CIF", "PAIS", "UE",
     "Nº FACTURA", "FECHA", "AÑO", "FECHA CONTABLE", "CONCEPTO", "CONCEPTO TOTAL",
     "TRADUCCIÓN RESUMEN CONCEPTO", "IMPORTE TOTAL CONCEPTO", "BASE IMPONIBLE", "IMPORTE TOTAL CONCEPTO EUROS", "BASE IMPONIBLE EUROS", "IVA FACTURA", "ARCHIVO FACTURA", "Partida",
+    "DURACIÓN DE LA LICENCIA",
 ]
 
 
@@ -66,7 +67,7 @@ def vacia(item):
         "tipo_documento", "proveedor", "nif_proveedor", "receptor", "nif_receptor",
         "numero_factura", "fecha", "concepto", "pais_proveedor", "base_imponible",
         "importe_iva", "total", "moneda", "observaciones", "ext_o_nac", "ue",
-        "fecha_contable", "resumen_concepto", "mencion_tributaria", "partida", "pais_codigo", "tipo_gasto")}
+        "fecha_contable", "resumen_concepto", "mencion_tributaria", "partida", "pais_codigo", "tipo_gasto", "duracion_licencia")}
     record.update(archivo_original=item["archivo_original"], sha256=item["sha256"],
                   impuestos=[], ajustes=[], evidencias={}, motivos_revision=[], subconceptos=[], lineas_concepto=[])
     return record
@@ -218,6 +219,8 @@ def validar_factura(f, cfg, hoy=None):
                 reasons.append('Hay subconceptos sin coste indicado')
         except (ValueError, TypeError, InvalidOperation) as ex:
             reasons.append('Desglose de conceptos no válido: ' + str(ex))
+    if f.get('duracion_licencia') is not None and duracion_licencia_visible(f) is None:
+        reasons.append('Duración de licencia sin texto literal válido en el concepto')
     conversion_note = importes_salida(f, f.get('total'))[4]
     if conversion_note and 'pendiente' in conversion_note:
         reasons.append(conversion_note)
@@ -333,6 +336,15 @@ def concepto_total(f):
         rendered.append('• ' + line['descripcion'].strip() + ' — ' + cost)
     return '\n'.join(rendered)
 
+def duracion_licencia_visible(f):
+    """Exporta la duración literal identificada en el concepto por el agente."""
+    duration = f.get('duracion_licencia')
+    concept = concepto_completo(f)
+    if texto(duration) and isinstance(concept, str) and duration in concept:
+        return duration
+    return None
+
+
 def partida_visible(f):
     # tipo_gasto lo interpreta el agente con las reglas aprobadas y evidencias.
     category = {'autonomo':'COLABORADORAS', 'servicio':'COLABORADORAS',
@@ -370,7 +382,7 @@ def importes_salida(f, amount):
 
 
 def fila_salida(f, cfg):
-    """Proyección de 19 columnas sin inventar importes ni clasificaciones."""
+    """Proyección de 20 columnas sin inventar importes ni clasificaciones."""
     rules = cfg.get("salida_campos", {})
     try:
         year = date.fromisoformat(f.get("fecha")).year
@@ -394,7 +406,7 @@ def fila_salida(f, cfg):
     return [f.get("receptor"), f.get("proveedor"), f.get("nif_proveedor"),
             f.get("pais_proveedor"), pertenencia_ue(f),
             f.get("numero_factura"), f.get("fecha"), year, accounting_date,
-            concepto_completo(f), concepto_total(f), summary, converted[0], converted[1], converted[2], converted[3], iva, None, partida_visible(f)]
+            concepto_completo(f), concepto_total(f), summary, converted[0], converted[1], converted[2], converted[3], iva, None, partida_visible(f), duracion_licencia_visible(f)]
 
 
 def marcas_excel(ordered):

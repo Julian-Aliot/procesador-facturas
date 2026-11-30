@@ -27,7 +27,7 @@ def incorporar_enlaces(path, archivos):
     area = next((n for n in names if n.get('name') == '_xlnm.Print_Area'), None)
     if area is None:
         area = ET.SubElement(names, '{'+MAIN+'}definedName', {'name':'_xlnm.Print_Area', 'localSheetId':'0'})
-    area.text = "'Facturas'!$A$1:$S$" + str(max(6, len(archivos) + 5))
+    area.text = "'Facturas'!$A$1:$T$" + str(max(6, len(archivos) + 5))
     contents['xl/workbook.xml'] = ET.tostring(workbook, encoding='utf-8', xml_declaration=True)
     sheetname='xl/worksheets/sheet1.xml'
     relname='xl/worksheets/_rels/sheet1.xml.rels'
