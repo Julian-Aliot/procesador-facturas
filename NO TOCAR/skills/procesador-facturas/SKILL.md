@@ -1,9 +1,9 @@
 ---
 name: procesador-facturas
-description: Procesa los documentos seleccionados de cada envío independiente y entrega un ZIP con Excel de 20 columnas y copias ordenadas en Drive. No acumula historial por cliente.
+description: Procesa los documentos seleccionados de cada envío independiente y entrega un ZIP con Excel de 20 columnas y copias ordenadas mediante adjunto descargable y Drive privado. No acumula historial por cliente.
 ---
 
-# Procesador de facturas · 1.2
+# Procesador de facturas · 1.2.1
 
 ## Flujo predeterminado
 
@@ -31,6 +31,6 @@ Lee [cambios.md](references/cambios.md) para conservar los importes originales y
 
 Comprueba integridad y coincidencia de documentos, copias y filas; fechas reales, números de factura como texto, importes numéricos y enlaces relativos correctos a facturas/. «Controles superados» no equivale a revisión humana. No declares éxito si falta el Excel o fallan los recuentos.
 
-Entrega únicamente el ZIP de ese envío en Google Drive privado siguiendo [entrega-drive.md](references/entrega-drive.md). Conserva el Excel y facturas/ juntos en el ZIP. Verifica las subidas y usa enlaces reales de Drive. No publiques facturas ni resultados en GitHub. No prometas descargas desde el visor de Codex.
+Aplicar [entrega.md](references/entrega.md) para intentar siempre ambas entregas del mismo ZIP, como adjunto descargable y en Drive privado. Conservar Excel y facturas/ juntos. Verificar cada vía y devolver ambos enlaces reales cuando estén disponibles, o el disponible con la otra transferencia pendiente. La falta de Drive no bloquea el adjunto ni el procesamiento. No pedir elección de vía.
 
 Los módulos clientes.py y la referencia clientes.md permanecen por compatibilidad, pero sus operaciones acumulativas no deben usarse sobre el cliente principal en el flujo habitual. No se necesita historial para una nueva petición.

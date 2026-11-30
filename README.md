@@ -10,11 +10,11 @@ Abre el proyecto en Codex, adjunta un ZIP/PDF/imágenes y escribe:
 
 > Procesa este ZIP para Empresa A.
 
-El agente comprueba la última revisión de main, lee AGENTS.md y la Skill, pregunta el cliente sólo si falta, prepara una ejecución independiente y entrega únicamente el ZIP en tu Drive conectado. No necesita registros ni Excels anteriores.
+El agente comprueba la última revisión de main, lee AGENTS.md y la Skill, pregunta el cliente sólo si falta, prepara una ejecución independiente y intenta entregar automáticamente el ZIP como adjunto descargable y en tu Drive conectado. No necesita registros ni Excels anteriores.
 
 Para actualizar una copia antigua en otra cuenta:
 
-> Descarga la última versión de main de https://github.com/Julian-Aliot/procesador-facturas en una carpeta nueva, lee AGENTS.md y sigue su Skill. Cada envío es independiente; no recuperes historial. Comprueba Google Drive y las dependencias antes de procesar.
+> Descarga la última versión de main de https://github.com/Julian-Aliot/procesador-facturas en una carpeta nueva, lee AGENTS.md y sigue su Skill. Cada envío es independiente; no recuperes historial. Comprueba las dos capacidades de entrega según entrega.md y las dependencias antes de procesar.
 
 Las instrucciones actualizadas exigen comprobar main antes de cada envío, sin sobrescribir cambios locales ni cambiar el código durante un procesamiento. Una copia antigua debe actualizarse una primera vez para incorporar esta regla.
 
@@ -41,9 +41,9 @@ Sólo los documentos seleccionados se copian a una raíz aislada en NO TOCAR/tra
 
 Una fila y copia por documento compatible. Duplicados por número íntegro y total iguales únicamente dentro del envío. Todas las filas permanecen blancas y las duplicadas conservan un aviso en las notas. Se verifican originales, copias, filas, tipos de celda y enlaces relativos.
 
-## Drive y privacidad
+## Descarga directa, Drive y privacidad
 
-Se sube únicamente el ZIP de resultados a una carpeta privada por cliente y ejecución. Debe estar disponible una conexión que permita subir archivos. Se verifican las subidas y se devuelven enlaces reales. Los envíos anteriores se conservan sin sobrescribirlos. El ZIP incluye el Excel y facturas/ para mantener sus enlaces.
+Se intenta entregar el mismo ZIP por las dos vías, como adjunto descargable en la conversación y en una carpeta privada de Drive por cliente y ejecución. Se verifican ambas transferencias y se devuelven los enlaces reales disponibles. Si alguna vía falta o falla, se comunica como pendiente y se usa la otra. Los envíos anteriores se conservan sin sobrescribirlos. El ZIP incluye el Excel y facturas/ para mantener sus enlaces.
 
 GitHub contiene sólo el programa. Documentos, resultados y controles están excluidos. No se suben allí facturas ni se hacen públicos los archivos de Drive. El complemento instalado no garantiza que sus herramientas estén disponibles en todos los chats.
 

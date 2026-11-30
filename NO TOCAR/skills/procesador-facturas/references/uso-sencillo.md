@@ -8,14 +8,14 @@ Antes de procesar, comprueba main siguiendo versiones.md. Trabaja con la versió
 
 Si alguien pide «añadir al Excel anterior», explica que el modo actual produce resultados independientes y no los combina. Pregunta sólo si desea procesar los nuevos documentos como un envío separado o si quiere definir expresamente otra tarea de combinación; no acumules silenciosamente.
 
-Prepara carpetas y comprueba dependencias automáticamente. Comprueba la posibilidad de subida a Drive al empezar, para no prometer una entrega no disponible. No instales dependencias silenciosamente.
+Prepara carpetas y comprueba dependencias automáticamente. Comprobar las dos capacidades de entrega al empezar según entrega.md. Intentar adjunto descargable y Drive automáticamente; una vía ausente permite procesar y usar la otra. No instales dependencias silenciosamente.
 
-Usa lenguaje sencillo. Explica problemas concretos y conserva los datos desconocidos vacíos. Al terminar entrega un enlace verificado al ZIP en Drive, los recuentos y las incidencias reales. Si sólo falla subir, conserva los archivos y reintenta la entrega sin reprocesar.
+Usa lenguaje sencillo. Explica problemas concretos y conserva los datos desconocidos vacíos. Al terminar entregar los enlaces verificados del adjunto y del ZIP en Drive, los recuentos y las incidencias reales. Si falta una vía, indicar su estado pendiente y entregar la disponible. Si sólo falla subir, conserva los archivos y reintenta la entrega sin reprocesar.
 
-Ejemplo: «Preparadas 12 facturas para Empresa A en este envío: 12 copias y 12 filas. Hay 2 duplicados dentro del envío y 1 documento para revisar. [ZIP en Drive]».
+Ejemplo: «Preparadas 12 facturas para Empresa A en este envío: 12 copias y 12 filas. Hay 2 duplicados dentro del envío y 1 documento para revisar. [Descargar ZIP] · [ZIP en Drive]».
 
 Los resultados quedan separados por id de envío. El usuario decide si los combina después. No se mantienen ni recuperan historiales de cliente en el flujo habitual.
 
 ## Descargas
 
-La entrega preferida es Drive según entrega-drive.md. La interfaz probada de Codex abría enlaces locales y sandbox en el visor sin descarga utilizable. No presentes esa vía como confirmada. Sólo utiliza una alternativa de descarga si el entorno actual la documenta y se verifica; no inventes enlaces ni intentes crear carpetas protegidas o cambiar permisos para forzar una descarga.
+Intentar ambas vías de entrega.md en cada ejecución. La descarga directa usa el mecanismo nativo disponible en la sesión, y Drive conserva su flujo privado de entrega-drive.md. Si una falla o no está disponible, comunicar su estado y completar la otra.
