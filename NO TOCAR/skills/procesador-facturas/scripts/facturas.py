@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 EXTENSIONES = {".pdf", ".jpg", ".jpeg", ".png"}
 EVIDENCIAS = ("proveedor", "nif_proveedor", "numero_factura", "fecha", "total", "moneda")
 COLUMNAS_SALIDA = [

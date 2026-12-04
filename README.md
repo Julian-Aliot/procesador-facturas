@@ -55,3 +55,5 @@ python -m unittest discover -s 'NO TOCAR/tests' -v
 ```
 
 Los módulos acumulativos antiguos se conservan por compatibilidad y no se usan sobre clientes principales en el flujo habitual. Ningún cambio de modo borra historiales anteriores.
+
+Desde la versión 1.3, el ZIP incluye lineas-facturas.json para revisar bases, partidas y duraciones por línea en el gestor HTML. La hoja Facturas conserva sus 20 columnas.

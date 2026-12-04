@@ -1,12 +1,58 @@
 """Cada envío usa una raíz aislada: nunca recupera registros de otro envío."""
 import argparse
 import json
+import re
 import shutil
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import clientes
+
+
+def desglose_revision(item):
+    datos = item['datos']
+    moneda = datos.get('moneda')
+    lineas = []
+    bases = []
+    registros = datos.get('lineas_concepto')
+    for linea in registros if isinstance(registros, list) else []:
+        if not isinstance(linea, dict) or not clientes.base.texto(linea.get('descripcion')):
+            continue
+        descripcion = linea['descripcion']
+        duracion = linea.get('duracion_licencia')
+        partida = linea.get('partida')
+        evidencia = linea.get('evidencia')
+        pagina = evidencia.get('pagina') if isinstance(evidencia, dict) else None
+        trazable = (type(pagina) is int and pagina > 0
+                    and clientes.base.texto(evidencia.get('texto')))
+        base = linea.get('base_imponible')
+        misma_moneda = (isinstance(moneda, str) and re.fullmatch(r'[A-Z]{3}', moneda)
+                        and linea.get('moneda') in (None, moneda))
+        try:
+            valor = clientes.base.numero(base) if trazable and misma_moneda else None
+        except ValueError:
+            valor = None
+        en_euros = clientes.base.importes_salida(
+            {**datos, 'base_imponible': base}, None)[3] if valor is not None else None
+        bases.append(valor)
+        lineas.append({
+            'descripcion': descripcion,
+            'partida': partida if partida in ('COLABORADORAS', 'OTROS GASTOS') else None,
+            'duracion_licencia': duracion if clientes.base.texto(duracion) and duracion in descripcion else None,
+            'base_imponible': base if valor is not None else None,
+            'base_eur': en_euros,
+            'pagina': pagina if trazable else None,
+        })
+    try:
+        reconciliada = (bool(bases) and len(lineas) == len(registros)
+                        and all(base is not None for base in bases)
+                        and sum(bases) == clientes.base.numero(datos.get('base_imponible')))
+    except ValueError:
+        reconciliada = False
+    return {'archivo': 'facturas/' + item['archivo_final'],
+            'moneda': moneda if isinstance(moneda, str) and re.fullmatch(r'[A-Z]{3}', moneda) else None,
+            'marca': item.get('marca'), 'base_reconciliada': reconciliada, 'lineas': lineas}
 
 
 def preparar(root, cliente, archivos):
@@ -77,9 +123,20 @@ def completar(root, envio):
         shutil.copytree(destination,public)
     zip_path=work/('Resultados_'+cliente+'_'+work.name+'.zip')
     if not zip_path.exists():
-        with ZipFile(zip_path,'x',ZIP_DEFLATED) as z:
-            for p in sorted(public.rglob('*')):
-                if p.is_file():z.write(p,Path(cliente)/p.relative_to(public))
+        registro = clientes.registro(control,cliente,source)
+        desglose = {'version': 1, 'cliente': cliente,
+                    'facturas': [desglose_revision(item) for item in registro['archivos']]}
+        temporal = work/('.empaquetado-'+uuid.uuid4().hex+'.zip')
+        try:
+            with ZipFile(temporal,'x',ZIP_DEFLATED) as z:
+                for p in sorted(public.rglob('*')):
+                    if p.is_file():
+                        z.write(p,Path(cliente)/p.relative_to(public))
+                z.writestr((Path(cliente)/'lineas-facturas.json').as_posix(),
+                           json.dumps(desglose,ensure_ascii=False,allow_nan=False))
+            temporal.replace(zip_path)
+        finally:
+            temporal.unlink(missing_ok=True)
     return dict(result,envio_id=work.name,excel=str(public/('Facturas_'+clientes.base.seguro(cliente,60)+'.xlsx')),carpeta_facturas=str(public/'facturas'),zip=str(zip_path),alcance='solo este envío')
 
 

@@ -3,7 +3,7 @@ name: procesador-facturas
 description: Procesa los documentos seleccionados de cada envío independiente y entrega un ZIP con Excel de 20 columnas y copias ordenadas mediante adjunto descargable y Drive privado. No acumula historial por cliente.
 ---
 
-# Procesador de facturas · 1.2.1
+# Procesador de facturas · 1.3.0
 
 ## Flujo predeterminado
 
@@ -19,7 +19,7 @@ Codex interpreta; los scripts realizan operaciones deterministas. No llames a AP
 
 Lee [extraccion.md](references/extraccion.md) y [plantilla.md](references/plantilla.md). Completa sólo datos visibles, usando null para lo ausente, con evidencias por página. Revisa todas las páginas. Cada archivo compatible conserva una fila y una copia, aunque sea duplicado o dudoso. Varios documentos en un archivo requieren revisión, no división silenciosa.
 
-El Excel tiene exactamente 20 columnas en una hoja Facturas. UE = SI/NO por país del proveedor y UE-27, no por prefijo VAT ni territorio IVA. CONCEPTO conserva el detalle original; CONCEPTO TOTAL contiene viñetas por línea con descripción y coste explícito, sin inventar ni repartir el total. Partida es COLABORADORAS u OTROS GASTOS según las reglas aprobadas de extraccion.md; mixtas o ambiguas quedan pendientes. Fecha contable queda vacía sin regla autorizada. IVA muestra sólo porcentajes explícitos. No sumar monedas distintas.
+Registrar base imponible, partida y duración de licencia por línea según extraccion.md. El Excel tiene exactamente 20 columnas en una hoja Facturas. UE = SI/NO por país del proveedor y UE-27, no por prefijo VAT ni territorio IVA. CONCEPTO conserva el detalle original; CONCEPTO TOTAL contiene viñetas por línea con descripción y coste explícito, sin inventar ni repartir el total. Partida es COLABORADORAS u OTROS GASTOS según las reglas aprobadas de extraccion.md; mixtas o ambiguas quedan pendientes. Fecha contable queda vacía sin regla autorizada. IVA muestra sólo porcentajes explícitos. No sumar monedas distintas.
 
 En DURACIÓN DE LA LICENCIA copiar literalmente una duración o periodo de vigencia expresamente indicado en el concepto, según extraccion.md. Conservar el texto completo en CONCEPTO y dejar la nueva celda vacía si falta o es ambiguo.
 
@@ -31,6 +31,6 @@ Lee [cambios.md](references/cambios.md) para conservar los importes originales y
 
 Comprueba integridad y coincidencia de documentos, copias y filas; fechas reales, números de factura como texto, importes numéricos y enlaces relativos correctos a facturas/. «Controles superados» no equivale a revisión humana. No declares éxito si falta el Excel o fallan los recuentos.
 
-Aplicar [entrega.md](references/entrega.md) para intentar siempre ambas entregas del mismo ZIP, como adjunto descargable y en Drive privado. Conservar Excel y facturas/ juntos. Verificar cada vía y devolver ambos enlaces reales cuando estén disponibles, o el disponible con la otra transferencia pendiente. La falta de Drive no bloquea el adjunto ni el procesamiento. No pedir elección de vía.
+Aplicar [entrega.md](references/entrega.md) para intentar siempre ambas entregas del mismo ZIP, como adjunto descargable y en Drive privado. Conservar el Excel, facturas/ y lineas-facturas.json juntos en el ZIP. Verificar cada vía y devolver ambos enlaces reales cuando estén disponibles, o el disponible con la otra transferencia pendiente. La falta de Drive no bloquea el adjunto ni el procesamiento. No pedir elección de vía.
 
 Los módulos clientes.py y la referencia clientes.md permanecen por compatibilidad, pero sus operaciones acumulativas no deben usarse sobre el cliente principal en el flujo habitual. No se necesita historial para una nueva petición.

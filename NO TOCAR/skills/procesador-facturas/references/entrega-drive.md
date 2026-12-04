@@ -10,7 +10,7 @@ Aplicar también la entrega directa de entrega.md. Comprobar que la sesión tien
 
 Usa la cuenta de Drive conectada autorizada. Si hay varias cuentas y ninguna está seleccionada o identificada por el contexto, marcar Drive pendiente por cuenta ambigua y completar la entrega directa disponible. Reutiliza la carpeta de destino que el usuario haya indicado y cuyo identificador se haya verificado. Si no hay destino indicado, crea con las herramientas disponibles una carpeta privada «Procesador de facturas», y dentro una carpeta por cliente y otra por ejecución. Si aparecen varias carpetas homónimas sin un identificador previamente confirmado, marcar Drive pendiente por destino ambiguo y completar la entrega directa disponible. Conserva sus identificadores en configuración local excluida de Git para siguientes tandas.
 
-Verifica el XLSX y el ZIP antes de subir según uso-sencillo.md. Subir únicamente el ZIP terminado con el Excel y facturas/ dentro. El Excel independiente se usa para comprobaciones locales. Conservar las salidas anteriores. Si la subida se interrumpe, comprobar metadatos del destino antes de repetir y reintentar la transferencia del mismo ZIP.
+Verifica el XLSX y el ZIP antes de subir según uso-sencillo.md. Subir únicamente el ZIP terminado con el Excel, facturas/ y lineas-facturas.json dentro. El Excel independiente se usa para comprobaciones locales. Conservar las salidas anteriores. Si la subida se interrumpe, comprobar metadatos del destino antes de repetir y reintentar la transferencia del mismo ZIP.
 
 ## Enlaces y respuesta
 

@@ -29,13 +29,29 @@ class EnviosIndependientes(unittest.TestCase):
                 self.assertEqual(len(obj['facturas']),2)
                 for f in obj['facturas']:
                     f.update(tipo_documento='factura',proveedor='Proveedor',nif_proveedor='B12345678',numero_factura='A-001',fecha='2026-10-15',receptor='Cliente',pais_proveedor='España',tipo_gasto='otro',concepto='Servicio',lineas_concepto=[{'descripcion':'Servicio','coste':100}],base_imponible=100,importe_iva=21,total=121,moneda='EUR',impuestos=[{'base':100,'tipo':21,'cuota':21}],ajustes=[],evidencias={k:{'pagina':1,'texto':'Sintético'} for k in envios.clientes.base.EVIDENCIAS})
-                obj['facturas'][0].update(concepto='Licencia: 12 meses', duracion_licencia='12 meses')
+                obj['facturas'][0].update(concepto='Licencia: 12 meses', duracion_licencia='12 meses',
+                    lineas_concepto=[
+                        {'descripcion':'Licencia: 12 meses', 'coste':40, 'base_imponible':40,
+                         'partida':'OTROS GASTOS', 'duracion_licencia':'12 meses',
+                         'evidencia':{'pagina':1,'texto':'Licencia: 12 meses 40 EUR'}},
+                        {'descripcion':'Servicio', 'coste':60, 'base_imponible':60,
+                         'partida':'COLABORADORAS', 'evidencia':{'pagina':1,'texto':'Servicio 60 EUR'}},
+                    ])
                 path.write_text(json.dumps(obj))
                 out=envios.completar(root,prepared['envio']);outputs.append(out)
                 self.assertEqual((out['entrada'],out['salida'],out['filas_excel'],out['duplicadas']),(2,2,2,1))
                 self.assertTrue(Path(out['excel']).is_file())
                 with ZipFile(out['zip']) as z:
-                    self.assertEqual(len(z.namelist()),3)
+                    self.assertEqual(len(z.namelist()),4)
+                    desglose = json.loads(z.read('Cliente/lineas-facturas.json'))['facturas']
+                    por_base = {item['base_reconciliada']: item for item in desglose}
+                    self.assertEqual(len(desglose),2)
+                    mixta = por_base[True]
+                    self.assertIn('Cliente/' + mixta['archivo'], z.namelist())
+                    self.assertEqual([(linea['base_eur'],linea['partida']) for linea in mixta['lineas']],
+                                     [(40,'OTROS GASTOS'),(60,'COLABORADORAS')])
+                    self.assertEqual(mixta['lineas'][0]['duracion_licencia'],'12 meses')
+                    self.assertIsNone(por_base[False]['lineas'][0]['base_eur'])
                     excel_name = next(name for name in z.namelist() if name.endswith('.xlsx'))
                     wb = load_workbook(io.BytesIO(z.read(excel_name)))
                     sheet = wb['Facturas']

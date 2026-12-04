@@ -6,7 +6,7 @@ En cada ejecución intentar automáticamente ambas entregas del mismo ZIP termin
 
 Comprobar las capacidades reales de adjuntar archivos y de subir binarios a Drive al preparar el envío. La ausencia de una conexión o herramienta no bloquea el procesamiento ni la otra vía. Informar de la limitación concreta y continuar con las capacidades disponibles. No exigir que el usuario conecte Drive para obtener el adjunto ni pedirle que ejecute comandos para recuperar una entrega.
 
-Antes de transferir, comprobar integridad del ZIP y los recuentos de documentos, copias y filas. El Excel y las copias permanecen juntos dentro del ZIP. Los controles y auxiliares técnicos quedan fuera de ambas entregas.
+Antes de transferir, comprobar integridad del ZIP y los recuentos de documentos, copias y filas. El Excel, las copias y lineas-facturas.json permanecen juntos dentro del ZIP. Los controles y auxiliares técnicos quedan fuera de ambas entregas.
 
 ## Adjunto descargable en la conversación
 
