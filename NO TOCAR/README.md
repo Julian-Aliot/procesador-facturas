@@ -39,7 +39,7 @@ Sólo los documentos seleccionados se copian a una raíz aislada en NO TOCAR/tra
 
 20 columnas. UE por país UE-27; CONCEPTO TOTAL junto a CONCEPTO, con una viñeta y coste explícito por línea; Partida al final: COLABORADORAS u OTROS GASTOS según las reglas aprobadas. Ambigüedades y costes ausentes requieren revisión. No se inventan datos ni IVA cero.
 
-Una fila y copia por documento compatible. Duplicados por número íntegro y total iguales únicamente dentro del envío. Todas las filas permanecen blancas y las duplicadas conservan un aviso en las notas. Se verifican originales, copias, filas, tipos de celda y enlaces relativos.
+Una fila y copia por documento compatible del inventario. Para los PDF que agrupan varias facturas, aplica la [separación por páginas](skills/procesador-facturas/references/envios.md) antes de inventariar. Duplicados por número íntegro y total iguales únicamente dentro del envío. Todas las filas permanecen blancas y las duplicadas conservan un aviso en las notas. Se verifican originales, copias, filas, tipos de celda y enlaces relativos.
 
 ## Descarga directa, Drive y privacidad
 

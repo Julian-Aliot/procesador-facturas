@@ -3,7 +3,7 @@ name: procesador-facturas
 description: Procesa los documentos seleccionados de cada envío independiente y entrega un ZIP con Excel de 20 columnas y copias ordenadas mediante adjunto descargable y Drive privado. No acumula historial por cliente.
 ---
 
-# Procesador de facturas · 1.3.0
+# Procesador de facturas · 1.4.0
 
 ## Flujo predeterminado
 
@@ -17,7 +17,9 @@ Codex interpreta; los scripts realizan operaciones deterministas. No llames a AP
 
 ## Extracción y salida
 
-Lee [extraccion.md](references/extraccion.md) y [plantilla.md](references/plantilla.md). Completa sólo datos visibles, usando null para lo ausente, con evidencias por página. Revisa todas las páginas. Cada archivo compatible conserva una fila y una copia, aunque sea duplicado o dudoso. Varios documentos en un archivo requieren revisión, no división silenciosa.
+Antes de preparar el lote, revisa todas las páginas para detectar si algún PDF reúne facturas independientes. Aplica la separación de [envios.md](references/envios.md) en el mismo envío y extrae cada factura desde su propio PDF. Las facturas multipágina se mantienen juntas. Cada archivo compatible del inventario resultante conserva una fila y una copia, aunque sea duplicado o dudoso.
+
+Lee [extraccion.md](references/extraccion.md) y [plantilla.md](references/plantilla.md). Completa sólo datos visibles, usando null para lo ausente, con evidencias numeradas según el PDF inventariado.
 
 Registrar base imponible, partida y duración de licencia por línea según extraccion.md. El Excel tiene exactamente 20 columnas en una hoja Facturas. UE = SI/NO por país del proveedor y UE-27, no por prefijo VAT ni territorio IVA. CONCEPTO conserva el detalle original; CONCEPTO TOTAL contiene viñetas por línea con descripción y coste explícito, sin inventar ni repartir el total. Partida es COLABORADORAS u OTROS GASTOS según las reglas aprobadas de extraccion.md; mixtas o ambiguas quedan pendientes. Fecha contable queda vacía sin regla autorizada. IVA muestra sólo porcentajes explícitos. No sumar monedas distintas.
 

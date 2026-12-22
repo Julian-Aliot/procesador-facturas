@@ -1,6 +1,6 @@
 # Contrato de extracción 1.0
 
-`extraccion.json` contiene `{"version_esquema":"1.0", "facturas":[...]}`. Un registro por archivo del manifiesto. No dividir ni fusionar archivos automáticamente en esta versión. El inventario genera las claves de cada registro; completa sus valores.
+`extraccion.json` contiene `{"version_esquema":"1.0", "facturas":[...]}`. Un registro por archivo del manifiesto, incluidas las facturas separadas durante la preparación según envios.md. Las evidencias cuentan páginas en el PDF inventariado. El inventario genera las claves de cada registro; completa sus valores.
 
 Campos:
 

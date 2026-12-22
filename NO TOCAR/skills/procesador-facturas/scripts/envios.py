@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import clientes
+import separar_pdf
 
 
 def desglose_revision(item):
@@ -55,7 +56,7 @@ def desglose_revision(item):
             'marca': item.get('marca'), 'base_reconciliada': reconciliada, 'lineas': lineas}
 
 
-def preparar(root, cliente, archivos):
+def preparar(root, cliente, archivos, separaciones=None):
     root = Path(root).resolve()
     cfg = clientes.base.configuracion(root)
     # Valida el nombre antes de crear rutas.
@@ -83,16 +84,18 @@ def preparar(root, cliente, archivos):
             shutil.copytree(p,destination)
         else:
             shutil.copy2(p,destination)
+    pdf_separados = separar_pdf.separar(source, work, separaciones) if separaciones is not None else []
     cfg.update(modo='clientes',entrada='entrada',resultados='resultados',control='NO TOCAR/control')
     config = work/'NO TOCAR/config/config.json';config.parent.mkdir(parents=True)
     config.write_text(json.dumps(cfg,ensure_ascii=False,indent=2))
-    metadata = {'cliente':cliente,'envio_id':envio_id,'proyecto':str(root),'version':clientes.base.VERSION}
+    metadata = {'cliente':cliente,'envio_id':envio_id,'proyecto':str(root),'version':clientes.base.VERSION,
+                'pdf_separados':pdf_separados}
     result = clientes.preparar(work,cfg,cliente)
     if not result.get('lote'):
         raise ValueError('El envío no contiene documentos compatibles')
     metadata['lote'] = result['lote']
     (work/'envio.json').write_text(json.dumps(metadata,indent=2))
-    return dict(result,envio=str(work),envio_id=envio_id,alcance='solo este envío')
+    return dict(result,envio=str(work),envio_id=envio_id,alcance='solo este envío',pdf_separados=pdf_separados)
 
 
 def completar(root, envio):
@@ -137,7 +140,7 @@ def completar(root, envio):
             temporal.replace(zip_path)
         finally:
             temporal.unlink(missing_ok=True)
-    return dict(result,envio_id=work.name,excel=str(public/('Facturas_'+clientes.base.seguro(cliente,60)+'.xlsx')),carpeta_facturas=str(public/'facturas'),zip=str(zip_path),alcance='solo este envío')
+    return dict(result,envio_id=work.name,excel=str(public/('Facturas_'+clientes.base.seguro(cliente,60)+'.xlsx')),carpeta_facturas=str(public/'facturas'),zip=str(zip_path),alcance='solo este envío',pdf_separados=meta.get('pdf_separados', []))
 
 
 def main():
@@ -145,13 +148,18 @@ def main():
     parser.add_argument('accion',choices=['preparar','completar'])
     parser.add_argument('--root',required=True,type=Path)
     parser.add_argument('--cliente');parser.add_argument('--archivos',nargs='+');parser.add_argument('--envio')
+    parser.add_argument('--separaciones', type=Path, help='Plan JSON de separación de PDF por páginas')
     args=parser.parse_args()
     try:
         if args.accion=='preparar':
             if not args.cliente or not args.archivos:parser.error('Faltan cliente o archivos')
-            result=preparar(args.root,args.cliente,args.archivos)
+            plan = clientes.base.leer(args.separaciones) if args.separaciones else []
+            if not isinstance(plan, list):
+                raise ValueError('El plan de separación debe ser una lista de PDF')
+            result=preparar(args.root,args.cliente,args.archivos,plan)
         else:
             if not args.envio:parser.error('Falta --envio')
+            if args.separaciones:parser.error('--separaciones se aplica al preparar el envío')
             result=completar(args.root,args.envio)
         print(json.dumps(result,ensure_ascii=False,indent=2))
     except (OSError,ValueError,KeyError) as ex:parser.exit(1,str(ex)+'\n')

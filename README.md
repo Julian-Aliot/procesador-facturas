@@ -10,7 +10,9 @@ Abre el proyecto en Codex, adjunta un ZIP/PDF/imágenes y escribe:
 
 > Procesa este ZIP para Empresa A.
 
-El agente comprueba la última revisión de main, lee AGENTS.md y la Skill, pregunta el cliente sólo si falta, prepara una ejecución independiente y intenta entregar automáticamente el ZIP como adjunto descargable y en tu Drive conectado. No necesita registros ni Excels anteriores.
+El agente comprueba la última revisión de main, lee AGENTS.md y la Skill, pregunta el cliente sólo si falta, prepara una ejecución independiente e intenta entregar automáticamente el ZIP como adjunto descargable y en tu Drive conectado. No necesita registros ni Excels anteriores.
+
+Si un PDF reúne varias facturas en páginas distintas y se pueden distinguir con seguridad, genera un PDF y una fila de Excel por factura. Las páginas de la misma factura permanecen juntas.
 
 Para actualizar una copia antigua en otra cuenta:
 
@@ -20,14 +22,14 @@ Las instrucciones actualizadas exigen comprobar main antes de cada envío, sin s
 
 ## Preparación técnica
 
-Python 3.10+, openpyxl, Node y @oai/artifact-tool. El último depende del entorno Codex; no se presupone disponible en todos los entornos. Para PDF digital usa herramientas locales disponibles; los escaneos requieren visión. El agente no llama a APIs externas de IA u OCR ni instala dependencias silenciosamente.
+Python 3.10+, openpyxl, Node y @oai/artifact-tool. Para separar PDF por páginas se usa pypdf. Para leer PDF digital usa herramientas locales disponibles. Los escaneos requieren visión. El agente no llama a APIs externas de IA u OCR ni instala dependencias silenciosamente.
 
 ```bash
 source 'NO TOCAR/herramientas/entorno-codex.sh'
 python 'NO TOCAR/skills/procesador-facturas/scripts/envios.py' preparar --root . --cliente 'Empresa A' --archivos '/ruta/a/los/documentos-de-este-envio'
 ```
 
-El comando devuelve envio y lote. Codex completa extraccion.json del lote tras leer los documentos. Después:
+Si hay PDF que contienen varias facturas, Codex añade `--separaciones <plan.json>` según [envios.md](NO%20TOCAR/skills/procesador-facturas/references/envios.md). El comando devuelve envio y lote. Codex completa extraccion.json del lote tras leer los documentos. Después:
 
 ```bash
 python 'NO TOCAR/skills/procesador-facturas/scripts/envios.py' completar --root . --envio '<envio devuelto>'
